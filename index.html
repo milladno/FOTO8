@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Last opp eget bilde + Drag & Drop</title>
+<style>
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background: #eef6ff;
+        margin: 0;
+        padding: 0;
+        text-align: center;
+    }
+
+    header {
+        background: #145da0;
+        color: white;
+        padding: 25px;
+    }
+
+    .upload-box {
+        margin-top: 30px;
+        padding: 20px;
+        background: white;
+        display: inline-block;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    #preview {
+        margin-top: 20px;
+        max-width: 600px;
+        border-radius: 12px;
+        display: none;
+        position: relative;
+    }
+
+    .labels {
+        margin-top: 30px;
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        width: 300px;
+        display: inline-block;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .label {
+        background: #fff;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        cursor: grab;
+        border: 1px solid #aaa;
+    }
+
+    .dropzone {
+        position: absolute;
+        border: 3px dashed transparent;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .dropzone.correct {
+        border-color: #2ecc71 !important;
+    }
+
+    .dropzone.wrong {
+        border-color: #e74c3c !important;
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Last opp ditt eget bilde og plasser riktige ord</h1>
+</header>
+
+<div class="upload-box">
+    <h3>Last opp et bilde (PNG / JPG)</h3>
+    <input type="file" id="imageUpload" accept="image/*">
+</div>
+
+<!-- BILDE SOM ELEVEN LASTER OPP -->
+<div style="position: relative; display: inline-block;">
+    <img id="preview" alt="Elevens bilde">
+
+    <!-- Dropzones (kan flyttes etter behov) -->
+    <div class="dropzone" data-match="del1" title="Del 1"
+         style="top:20px; left:20px; width:120px; height:60px;"></div>
+
+    <div class="dropzone" data-match="del2" title="Del 2"
+         style="top:120px; left:200px; width:120px; height:60px;"></div>
+
+    <div class="dropzone" data-match="del3" title="Del 3"
+         style="top:220px; left:100px; width:120px; height:60px;"></div>
+</div>
+
+<!-- ORD SOM SKAL DRAS -->
+<div class="labels">
+    <h3>Dra ordene til riktig sted</h3>
+    <div class="label" draggable="true" data-match="del1">Del 1</div>
+    <div class="label" draggable="true" data-match="del2">Del 2</div>
+    <div class="label" draggable="true" data-match="del3">Del 3</div>
+</div>
+
+<script>
+const upload = document.getElementById("imageUpload");
+const preview = document.getElementById("preview");
+
+upload.addEventListener("change", function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+});
+
+const labels = document.querySelectorAll('.label');
+const zones = document.querySelectorAll('.dropzone');
+
+labels.forEach(label => {
+    label.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', label.dataset.match);
+    });
+});
+
+zones.forEach(zone => {
+    zone.addEventListener('dragover', e => e.preventDefault());
+
+    zone.addEventListener('drop', e => {
+        const match = e.dataTransfer.getData('text/plain');
+        const correct = zone.dataset.match;
+
+        zone.classList.remove('correct', 'wrong');
+
+        if (match === correct) {
+            zone.classList.add('correct');
+        } else {
+            zone.classList.add('wrong');
+        }
+    });
+});
+</script>
+
+</body>
+</html>
